@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: laravel-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: laravel-backend
+  template:
+    metadata:
+      labels:
+        app: laravel-backend
+    spec:
+      containers:
+        - name: laravel
+          image: php:8.2-fpm
+          workingDir: /var/www
+          volumeMounts:
+            - name: app-volume
+              mountPath: /var/www
+          ports:
+            - containerPort: 9000
+      volumes:
+        - name: app-volume
+          hostPath:
+            path: /Users/waseem/laravel-backend-cicd/app
+            type: Directory
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: laravel-backend-service
+spec:
+  type: NodePort
+  selector:
+    app: laravel-backend
+  ports:
+    - protocol: TCP
+      port: 9000
+      targetPort: 9000
+      nodePort: 32500
+
